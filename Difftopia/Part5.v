@@ -286,4 +286,20 @@ Theorem exists_diff_rec : exists (f : list T -> list T -> diff),
 Proof. (** HIDE *)
   exists diff_rec.
   intros.
+  funelim (diff_rec l1 l2).
+  {
+    unfold is_diff.
+    split. split.
+    - unfold extract_first.
+      rewrite filter_map_swap.
+      rewrite filter_false.
+      reflexivity.
+    - unfold extract_second.
+      rewrite filter_map_swap.
+      rewrite filter_true.
+      rewrite map_map.
+      cbn.
+      rewrite map_id.
+      reflexivity.
+  }
 Qed.

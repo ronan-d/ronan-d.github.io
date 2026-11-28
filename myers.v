@@ -776,6 +776,13 @@ Proof.
   apply lcp_prefix.
 Qed.
 
+Lemma path_not_greater_than_l2 : forall d,
+  is_path d -> n2 d <= length l2.
+Proof.
+  intros.
+  
+Qed.
+
 Theorem follow_diagonal_nondecreasing_reach : forall da db,
   is_path da -> is_path db ->
   diagonal da = diagonal db ->
@@ -787,32 +794,50 @@ Proof.
   unfold reach,follow_diagonal,available_lcp.
   intros.
   unfold strip_prefix.
-  set (na1 := length (extract_left da)).
-  set (na2 := length (extract_right da)).
-  set (nb1 := length (extract_left db)).
-  set (nb2 := length (extract_right db)).
-  set (m := na2 - na1).
-  Search extract_left.
-  assert (nb2 - na2 = m).
+  rewrite length_sum_left,length_sum_right in *.
+  unfold diagonal in *.
+  destruct (n2 da <= length l2 /\ n2 db <= length l2) as [Pa Pb].
+  assert (L2 : n2 da <= n2 db).
+  2: assert (L3 : n3 da <= n3 db).
+  3: shelve.
+  all: assert (n2 da <= length l2).
+  assert (n2 db <= length l2).
+  3,4: shelve.
+  all: assert (La := proj2 H);
+  assert (Lb := proj2 H0).
+  1: apply Nat.le_trans with (m := n2 db + n3 db).
+  3: apply Nat.le_trans with (m := n2 da + n3 da).
+  1,3: lia.
+  all: rewrite <- length_sum_right.
+  1: rewrite Lb.
+  2: rewrite La.
+  all: rewrite length_firstn.
+  all: lia.
+  Unshelve.
+  1: shelve.
+  1:lia.
+  1:lia.
+    
+  rewrite length_sum_left.
+  rewrite length_sum_right.
+  assert (n1_app : forall a b, n1 (a ++ b) = n1 a + n1 b).
   {
-    unfold diagonal in H1.
+    intros.
+    unfold n1.
+    rewrite filter_app.
+    rewrite length_app.
+    reflexivity.
   }
-  rewrite extract_left_app.
-  rewrite extract_left_app.
-  rewrite length_app at 1.
-  rewrite length_app at 1.
+  rewrite n1_app.
+  rewrite n1_app.
   apply Nat.add_le_mono.
   1: assumption.
-  unfold extract_left.
-  rewrite length_map.
-  rewrite length_map.
-  rewrite filter_map_swap.
-  rewrite filter_ext with (g := fun _ => true).
-  rewrite filter_true.
-  2: reflexivity.
-  rewrite length_map.
-  unfold strip_prefix.
-  unfold extract_right.
+  assert (L3 : n3 da <= n3 db).
+  {
+    assert (Sa := length_sum da).
+    assert (Sb := length_sum db).
+    lia.
+  }
 Qed.
 
 Definition take_left_and_advance (d : diff) : option diff :=
