@@ -572,7 +572,7 @@ Definition cost (d : diff) : nat := n1 d + n2 d.
 
 (* It only makes sense to compare reach d1 with reach d2 if d1 and d2 are on the
    same diagonal. *)
-Definition reach (d : diff) : nat := n1 d.
+Definition reach (d : diff) : nat := n1 d + n3 d.
 
 Parameter (l1 l2 : list T).
 
@@ -779,8 +779,39 @@ Qed.
 Lemma path_not_greater_than_l2 : forall d,
   is_path d -> n2 d <= length l2.
 Proof.
-  intros.
-  
+  intros d [_ H].
+  unfold is_prefix in H.
+  apply (f_equal (@length T)) in H.
+  rewrite length_sum_right in H.
+  rewrite length_firstn in H.
+  lia.
+Qed.
+
+Theorem same_diagonal_strip : forall da db,
+  is_path da -> is_path db ->
+  diagonal da = diagonal db ->
+  reach da <= reach db ->
+  exists n,
+    strip_prefix (extract_left db) l1 =
+    skipn n (strip_prefix (extract_left da) l1)
+  /\
+    strip_prefix (extract_right db) l2 =
+    skipn n (strip_prefix (extract_right da) l2).
+Proof.
+  intros da db Hpa Hpb Hd Hr.
+  unfold strip_prefix.
+  unfold reach in Hr.
+  repeat rewrite length_sum_left.
+  repeat rewrite length_sum_right.
+  exists (n1 db + n3 db - n1 da - n3 da).
+  repeat rewrite skipn_skipn.
+  split.
+  1: apply f_equal with (f := fun x => skipn x l1).
+  2: apply f_equal with (f := fun x => skipn x l2).
+  all: unfold diagonal in Hd;
+  assert (La := path_not_greater_than_l2 da Hpa);
+  assert (Lb := path_not_greater_than_l2 db Hpb);
+  repeat rewrite length_sum in Hr; lia.
 Qed.
 
 Theorem follow_diagonal_nondecreasing_reach : forall da db,
@@ -789,34 +820,8 @@ Theorem follow_diagonal_nondecreasing_reach : forall da db,
   reach da <= reach db ->
   reach (follow_diagonal da) <= reach (follow_diagonal db).
 Proof.
-  unfold is_path.
-  unfold is_prefix.
-  unfold reach,follow_diagonal,available_lcp.
-  intros.
-  unfold strip_prefix.
-  rewrite length_sum_left,length_sum_right in *.
-  unfold diagonal in *.
-  destruct (n2 da <= length l2 /\ n2 db <= length l2) as [Pa Pb].
-  assert (L2 : n2 da <= n2 db).
-  2: assert (L3 : n3 da <= n3 db).
-  3: shelve.
-  all: assert (n2 da <= length l2).
-  assert (n2 db <= length l2).
-  3,4: shelve.
-  all: assert (La := proj2 H);
-  assert (Lb := proj2 H0).
-  1: apply Nat.le_trans with (m := n2 db + n3 db).
-  3: apply Nat.le_trans with (m := n2 da + n3 da).
-  1,3: lia.
-  all: rewrite <- length_sum_right.
-  1: rewrite Lb.
-  2: rewrite La.
-  all: rewrite length_firstn.
-  all: lia.
-  Unshelve.
-  1: shelve.
-  1:lia.
-  1:lia.
+  intros da db Hpa Hpb Hd Hr.
+
     
   rewrite length_sum_left.
   rewrite length_sum_right.
