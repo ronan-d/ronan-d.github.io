@@ -733,7 +733,7 @@ Definition is_best_at_cost_on_diag (d : diff) : Prop :=
     (is_path d0 /\
      cost d0 = cost d /\
      diagonal d0 = diagonal d) ->
-    length (extract_left d0) <= length (extract_left d).
+    reach d0 <= reach d.
 
 Lemma myers_lemma1 : forall d,
   is_path d ->
@@ -960,20 +960,36 @@ Definition take_right_and_advance (d : diff) : option diff :=
   | x1 :: l1' => Some (follow_diagonal (d ++ [(only_right, x1)]))
   end.
 
-
-Lemma rightmost_diag : forall d nd,
-  diagonal d = Z.of_nat (cost d) ->
+Lemma rightmost_diag : forall d,
+  diagonal d = length l2 + cost d ->
   is_best_at_cost_on_diag d ->
-  take_left_and_advance d = Some nd ->
-  is_best_at_cost_on_diag nd.
+  (exists x s, strip_prefix (extract_left d) l1 = x :: s) ->
+  exists nd,
+    take_left_and_advance d = Some nd /\
+    is_best_at_cost_on_diag nd.
 Proof.
-  unfold is_best_at_cost_on_diag.
-  intros.
+  intros d Hd Ho [x [s E]].
+  exists (follow_diagonal (d ++ [(only_left, x)])).
   split.
-  2: shelve.
-  apply tlaa_path with (d := d).
-  destruct H0.
-  all: assumption.
-  Unshelve.
-  intros.
+  {
+    unfold take_left_and_advance.
+    rewrite E.
+    reflexivity.
+  }
+  unfold is_best_at_cost_on_diag.
+  split.
+  {
+    apply follow_diagonal_path.
+    unfold is_path.
+    rewrite extract_left_app,extract_right_app.
+    split; apply app_prefix.
+    3: exact (proj2 (proj1 Ho)).
+    1: exact (proj1 (proj1 Ho)).
+    all: cbn.
+    1: rewrite E.
+    all: unfold is_prefix;
+    reflexivity.
+  }
+  intros d0 [Hp0 [Hc0 Hd0]].
+  
 Qed.
