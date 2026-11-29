@@ -549,6 +549,14 @@ Proof.
   apply length_app.
 Qed.
 
+Theorem n2_app : forall d1 d2, n2 (d1 ++ d2) = n2 d1 + n2 d2.
+Proof.
+  intros.
+  unfold n2.
+  rewrite filter_app.
+  apply length_app.
+Qed.
+
 Theorem n3_app : forall d1 d2, n3 (d1 ++ d2) = n3 d1 + n3 d2.
 Proof.
   intros.
@@ -928,6 +936,22 @@ Proof.
     1: rewrite Ea.
     3: rewrite Eb.
     all: unfold is_prefix; reflexivity.
+    Unshelve.
+    + unfold diagonal.
+      repeat rewrite n1_app.
+      repeat rewrite n2_app.
+      unfold diagonal in Hd.
+      cbn.
+      repeat rewrite Nat.add_0_r.
+      assert (La := path_not_greater_than_l2 da Hpa).
+      assert (Lb := path_not_greater_than_l2 db Hpb).
+      lia.
+    + unfold reach.
+      repeat rewrite n1_app,n3_app.
+      cbn.
+      repeat rewrite Nat.add_0_r.
+      unfold reach in Hr.
+      lia.
 Qed.
 
 
