@@ -867,10 +867,10 @@ Definition take_left_and_advance (d : diff) : option diff :=
   | x1 :: l1' => Some (follow_diagonal (d ++ [(only_left, x1)]))
   end.
 
-Theorem tlaa_path : forall d nd,
+Theorem tlaa_path : forall d,
   is_path d ->
-  take_left_and_advance d = Some nd ->
-  is_path nd.
+  exists x s, strip_prefix (extract_left d) l1 = x :: s ->
+  exists nd, is_path nd /\ take_left_and_advance d = Some (nd).
 Proof.
   unfold take_left_and_advance.
   intros.
@@ -890,8 +890,26 @@ Proof.
   reflexivity.
 Qed.
 
-Theorem tlaa_nondecreasing : forall d1 d2,
-  diagonal d1 = diagonal d2 ->
+Theorem tlaa_nondecreasing : forall da db,
+  is_path da -> is_path db ->
+  diagonal da = diagonal db ->
+  reach da <= reach db ->
+  forall ea eb, take_left_and_advance da = Some ea ->
+  take_left_and_advance db = Some eb ->
+  reach ea <= reach eb.
+Proof.
+  intros da db Hpa Hpb Hd Hr ea eb Hea Heb.
+  unfold take_left_and_advance in Hea,Heb.
+  destruct (strip_prefix (extract_left da) l1) as [| xa sa ] eqn:Ea.
+  1: discriminate.
+  destruct (strip_prefix (extract_left db) l1) as [| xb sb ] eqn:Eb.
+  1: discriminate.
+  inversion Hea as [Ha]. clear Hea.
+  inversion Heb as [Hb]. clear Heb.
+  apply follow_diagonal_nondecreasing_reach.
+  Search option.
+  1: apply tlaa_path
+Qed.
 
 
 Definition take_right_and_advance (d : diff) : option diff :=
