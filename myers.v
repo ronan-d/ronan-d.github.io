@@ -954,48 +954,10 @@ Proof.
       lia.
 Qed.
 
-
 Definition take_right_and_advance (d : diff) : option diff :=
   match skipn (length (extract_right d)) l1 with
   | [] => None
   | x1 :: l1' => Some (follow_diagonal (d ++ [(only_right, x1)]))
   end.
 
-Definition does_not_reach_further (d1 d2 : diff) : bool :=
- length (extract_left d1) <=? length (extract_left d2).
-
-Lemma rightmost_diag : forall d nd,
-  diagonal d = Z.of_nat (cost d) ->
-  is_best_at_cost_on_diag d ->
-  take_left_and_advance d = Some nd ->
-  is_best_at_cost_on_diag nd.
-Proof.
-  unfold is_best_at_cost_on_diag.
-  intros.
-  split.
-  2: shelve.
-  apply tlaa_path with (d := d).
-  destruct H0.
-  all: assumption.
-  Unshelve.
-  intros.
-Qed.
-
-Definition merge (d1 d2 : diff) : option diff :=
-  match take_left_and_advance d1, take_right_and_advance d2 with
-  | Some c1, Some c2 => Some (
-    
-  )
-  | _ => None
-  end.
-
-Lemma modified_myers_lemma2 : forall (d1 d2 : diff),
-  cost d1 = cost d2 ->
-  diagonal d2 = (diagonal d1 + 2)%Z ->
-  is_best_at_cost_on_diag d1 ->
-  is_best_at_cost_on_diag d2 ->
-  is_best_at_cost_on_diag (
-    if does_not_reach_further d1 d2 then
-      take_right_and_advance d2
-    else
-      take_left_and_advance d1).
+k
