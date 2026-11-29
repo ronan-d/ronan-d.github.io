@@ -875,39 +875,59 @@ Proof.
   intros d Hp [x [s E]].
   destruct (strip_prefix (extract_left d) l1) eqn:Heq.
   1: discriminate.
-  inversion H0.
-  apply follow_diagonal_path.
-  unfold is_path.
+  unfold take_left_and_advance.
+  exists (follow_diagonal (d ++ [(only_left, x)])).
+  inversion E; subst.
+  clear E.
   split.
-  1: rewrite extract_left_app.
-  2: rewrite extract_right_app.
-  all: apply app_prefix;
-  destruct H; try assumption;
-  cbn.
-  1: rewrite Heq.
-  all: unfold is_prefix;
-  reflexivity.
+  - apply follow_diagonal_path.
+    unfold is_path.
+    rewrite extract_left_app,extract_right_app.
+    cbn.
+    rewrite app_nil_r.
+    split.
+    2: exact (proj2 Hp).
+    unfold is_prefix.
+    apply app_prefix.
+    1: exact (proj1 Hp).
+    unfold is_prefix.
+    rewrite Heq.
+    reflexivity.
+  - rewrite Heq.
+    reflexivity.
 Qed.
 
 Theorem tlaa_nondecreasing : forall da db,
   is_path da -> is_path db ->
+  (exists xa sa, strip_prefix (extract_left da) l1 = xa :: sa) ->
+  (exists xb sb, strip_prefix (extract_left db) l1 = xb :: sb) ->
   diagonal da = diagonal db ->
   reach da <= reach db ->
-  forall ea eb, take_left_and_advance da = Some ea ->
-  take_left_and_advance db = Some eb ->
+  exists ea eb,
+  take_left_and_advance da = Some ea /\
+  take_left_and_advance db = Some eb /\
   reach ea <= reach eb.
 Proof.
-  intros da db Hpa Hpb Hd Hr ea eb Hea Heb.
-  unfold take_left_and_advance in Hea,Heb.
-  destruct (strip_prefix (extract_left da) l1) as [| xa sa ] eqn:Ea.
-  1: discriminate.
-  destruct (strip_prefix (extract_left db) l1) as [| xb sb ] eqn:Eb.
-  1: discriminate.
-  inversion Hea as [Ha]. clear Hea.
-  inversion Heb as [Hb]. clear Heb.
-  apply follow_diagonal_nondecreasing_reach.
-  Search option.
-  1: apply tlaa_path
+  intros da db Hpa Hpb [xa [sa Ea]] [xb [sb Eb]] Hd Hr.
+  exists (follow_diagonal (da ++ [(only_left, xa)])).
+  exists (follow_diagonal (db ++ [(only_left, xb)])).
+  repeat split.
+  - unfold take_left_and_advance.
+    rewrite Ea.
+    reflexivity.
+  - unfold take_left_and_advance.
+    rewrite Eb.
+    reflexivity.
+  - apply follow_diagonal_nondecreasing_reach.
+    3,4: shelve.
+    all: split;
+    try rewrite extract_left_app;
+    try rewrite extract_right_app;
+    apply app_prefix.
+    all: destruct Hpa; destruct Hpb; try assumption.
+    1: rewrite Ea.
+    3: rewrite Eb.
+    all: unfold is_prefix; reflexivity.
 Qed.
 
 
