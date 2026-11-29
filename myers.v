@@ -869,11 +869,10 @@ Definition take_left_and_advance (d : diff) : option diff :=
 
 Theorem tlaa_path : forall d,
   is_path d ->
-  exists x s, strip_prefix (extract_left d) l1 = x :: s ->
+  (exists x s, strip_prefix (extract_left d) l1 = x :: s) ->
   exists nd, is_path nd /\ take_left_and_advance d = Some (nd).
 Proof.
-  unfold take_left_and_advance.
-  intros.
+  intros d Hp [x [s E]].
   destruct (strip_prefix (extract_left d) l1) eqn:Heq.
   1: discriminate.
   inversion H0.
