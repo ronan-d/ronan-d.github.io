@@ -541,6 +541,22 @@ Definition n3 (d : diff) : nat :=
   | _ => false
   end) d).
 
+Theorem n1_app : forall d1 d2, n1 (d1 ++ d2) = n1 d1 + n1 d2.
+Proof.
+  intros.
+  unfold n1.
+  rewrite filter_app.
+  apply length_app.
+Qed.
+
+Theorem n3_app : forall d1 d2, n3 (d1 ++ d2) = n3 d1 + n3 d2.
+Proof.
+  intros.
+  unfold n3.
+  rewrite filter_app.
+  apply length_app.
+Qed.
+
 Theorem length_sum : forall d,
   length d = n1 d + n2 d + n3 d.
 Proof.
@@ -791,7 +807,7 @@ Theorem same_diagonal_strip : forall da db,
   is_path da -> is_path db ->
   diagonal da = diagonal db ->
   reach da <= reach db ->
-  exists n,
+  let n := n1 db + n3 db - n1 da - n3 da in
     strip_prefix (extract_left db) l1 =
     skipn n (strip_prefix (extract_left da) l1)
   /\
@@ -803,7 +819,6 @@ Proof.
   unfold reach in Hr.
   repeat rewrite length_sum_left.
   repeat rewrite length_sum_right.
-  exists (n1 db + n3 db - n1 da - n3 da).
   repeat rewrite skipn_skipn.
   split.
   1: apply f_equal with (f := fun x => skipn x l1).
@@ -820,29 +835,30 @@ Theorem follow_diagonal_nondecreasing_reach : forall da db,
   reach da <= reach db ->
   reach (follow_diagonal da) <= reach (follow_diagonal db).
 Proof.
+  unfold reach.
   intros da db Hpa Hpb Hd Hr.
-
-    
-  rewrite length_sum_left.
-  rewrite length_sum_right.
-  assert (n1_app : forall a b, n1 (a ++ b) = n1 a + n1 b).
-  {
-    intros.
-    unfold n1.
-    rewrite filter_app.
-    rewrite length_app.
-    reflexivity.
-  }
-  rewrite n1_app.
-  rewrite n1_app.
-  apply Nat.add_le_mono.
-  1: assumption.
-  assert (L3 : n3 da <= n3 db).
-  {
-    assert (Sa := length_sum da).
-    assert (Sb := length_sum db).
-    lia.
-  }
+  assert (E := same_diagonal_strip da db Hpa Hpb Hd Hr).
+  unfold follow_diagonal,available_lcp.
+  repeat rewrite (proj1 E).
+  repeat rewrite (proj2 E).
+  repeat rewrite n1_app.
+  repeat rewrite n3_app.
+  unfold n1 at 2 4.
+  repeat rewrite filter_map_swap.
+  repeat rewrite filter_false.
+  cbn.
+  repeat rewrite Nat.add_0_r.
+  unfold n3 at 2 4.
+  repeat rewrite filter_map_swap.
+  repeat rewrite filter_true.
+  repeat rewrite length_map.
+  repeat rewrite Nat.add_assoc.
+  assert (LCP := lcp_nondecreasing
+    (strip_prefix (extract_left da) l1)
+    (strip_prefix (extract_right da) l2)
+    (n1 db + n3 db - n1 da - n3 da)
+  ).
+  lia.
 Qed.
 
 Definition take_left_and_advance (d : diff) : option diff :=
