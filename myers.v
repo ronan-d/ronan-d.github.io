@@ -960,4 +960,20 @@ Definition take_right_and_advance (d : diff) : option diff :=
   | x1 :: l1' => Some (follow_diagonal (d ++ [(only_right, x1)]))
   end.
 
-k
+
+Lemma rightmost_diag : forall d nd,
+  diagonal d = Z.of_nat (cost d) ->
+  is_best_at_cost_on_diag d ->
+  take_left_and_advance d = Some nd ->
+  is_best_at_cost_on_diag nd.
+Proof.
+  unfold is_best_at_cost_on_diag.
+  intros.
+  split.
+  2: shelve.
+  apply tlaa_path with (d := d).
+  destruct H0.
+  all: assumption.
+  Unshelve.
+  intros.
+Qed.
