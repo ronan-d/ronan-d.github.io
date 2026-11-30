@@ -961,11 +961,49 @@ Definition take_right_and_advance (d : diff) : option diff :=
   end.
 
 Theorem decomposition : forall d,
-  0 <= cost d ->
+  0 < cost d ->
   exists d0 x l,
     Forall (fun '(t, _) => t = both) l /\
     d = d0 ++ x :: l /\
     (fst x = only_left \/ fst x = only_right).
+Proof.
+  induction d as [| [t y] d' ] using rev_ind; intro Hc.
+  {
+    cbn in Hc.
+    lia.
+  }
+  destruct t.
+  2,3: shelve.
+  unfold cost in Hc.
+  rewrite n1_app,n2_app in Hc.
+  cbn in Hc.
+  repeat rewrite Nat.add_0_r in Hc.
+  specialize (IHd' Hc). clear Hc.
+  destruct IHd' as [d0 [x [l [Ha [Hd Ho]]]]].
+  exists d0.
+  exists x.
+  exists (l ++ [(both, y)]).
+  repeat split.
+  - apply Forall_app.
+    split.
+    + exact Ha.
+    + apply Forall_cons. reflexivity.
+      apply Forall_nil.
+  - rewrite Hd.
+    rewrite <- app_assoc.
+    cbn.
+    reflexivity.
+  - exact Ho.
+  Unshelve.
+  all: exists d'.
+  1: exists (only_left, y).
+  2: exists (only_right, y).
+  all: exists []; split.
+  1,3: apply Forall_nil.
+  all: split.
+  2,4: auto.
+  all: reflexivity.
+Qed.
 
 Lemma rightmost_diag : forall d,
   diagonal d = length l2 + cost d ->
