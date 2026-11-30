@@ -1036,5 +1036,39 @@ Proof.
     reflexivity.
   }
   intros d0 [Hp0 [Hc0 Hd0]].
-  
+  assert (Decomp := decomposition d0).
+  assert (Hdec : 0 < cost d0).
+  {
+    unfold follow_diagonal,cost in Hc0 |- *.
+    repeat rewrite n1_app,n2_app in Hc0.
+    cbn in Hc0.
+    lia.
+  }
+  specialize (Decomp Hdec).
+  clear Hdec.
+  destruct Decomp as [d0' [x0 [l0 (Ha & Happ & Hor)]]].
+  unfold is_best_at_cost_on_diag in Ho.
+  assert (H0 := proj2 Ho d0').
+  assert (Hle : reach d0' <= reach d).
+  {
+    apply H0.
+    split.
+    - clear - Hp0 Happ.
+      rewrite Happ in Hp0.
+      clear Happ.
+      unfold is_path,is_prefix in *.
+      split.
+      + destruct Hp0 as [H _].
+        repeat rewrite extract_left_app in H.
+        rewrite length_app in H.
+        apply f_equal with (f := firstn (length (extract_left d0'))) in H.
+        rewrite firstn_app in H.
+        rewrite Nat.sub_diag in H.
+        rewrite firstn_0 in H.
+        rewrite app_nil_r in H.
+        rewrite firstn_all in H.
+        rewrite H at 1.
+        rewrite firstn_firstn.
+        Search min.
+  }
 Qed.
