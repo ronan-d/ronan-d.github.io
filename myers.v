@@ -960,6 +960,13 @@ Definition take_right_and_advance (d : diff) : option diff :=
   | x1 :: l1' => Some (follow_diagonal (d ++ [(only_right, x1)]))
   end.
 
+Theorem decomposition : forall d,
+  0 <= cost d ->
+  exists d0 x l,
+    Forall (fun '(t, _) => t = both) l /\
+    d = d0 ++ x :: l /\
+    (fst x = only_left \/ fst x = only_right).
+
 Lemma rightmost_diag : forall d,
   diagonal d = length l2 + cost d ->
   is_best_at_cost_on_diag d ->
