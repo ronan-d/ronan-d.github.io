@@ -1058,17 +1058,24 @@ Proof.
       clear Happ.
       unfold is_path,is_prefix in *.
       split.
-      + destruct Hp0 as [H _].
-        repeat rewrite extract_left_app in H.
-        rewrite length_app in H.
-        apply f_equal with (f := firstn (length (extract_left d0'))) in H.
-        rewrite firstn_app in H.
-        rewrite Nat.sub_diag in H.
-        rewrite firstn_0 in H.
-        rewrite app_nil_r in H.
-        rewrite firstn_all in H.
-        rewrite H at 1.
-        rewrite firstn_firstn.
-        Search min.
+      1: destruct Hp0 as [H _].
+      2: destruct Hp0 as [_ H].
+      1: repeat rewrite extract_left_app in H.
+      2: repeat rewrite extract_right_app in H.
+      all: rewrite length_app in H.
+      1: apply f_equal with (f := firstn (length (extract_left d0'))) in H.
+      2: apply f_equal with (f := firstn (length (extract_right d0'))) in H.
+      all: rewrite firstn_app in H;
+      rewrite Nat.sub_diag in H;
+      rewrite firstn_0 in H;
+      rewrite app_nil_r in H;
+      rewrite firstn_all in H;
+      rewrite H at 1;
+      rewrite firstn_firstn;
+      rewrite min_l;
+      try reflexivity;
+      lia.
+    - 
   }
+
 Qed.
