@@ -1052,7 +1052,7 @@ Proof.
   assert (Hle : reach d0' <= reach d).
   {
     apply H0.
-    split.
+    split. 2: split.
     - clear - Hp0 Happ.
       rewrite Happ in Hp0.
       clear Happ.
@@ -1075,7 +1075,22 @@ Proof.
       rewrite min_l;
       try reflexivity;
       lia.
-    - 
+    - rewrite Happ in Hc0.
+      unfold follow_diagonal,cost in Hc0.
+      repeat rewrite n1_app,n2_app in Hc0.
+      unfold n1 at 5 in Hc0.
+      unfold n2 at 5 in Hc0.
+      repeat rewrite filter_map_swap,filter_false in Hc0.
+      destruct Hor as [Hor | Hor].
+
+      1: replace (n1 (x0 :: l0)) with 1 in Hc0.
+      1: replace (n2 (x0 :: l0)) with 0 in Hc0.
+      1: unfold cost.
+      cbn in Hc0.
+      lia.
+      1,2: destruct x0 as [t0 e0];
+      destruct t0; cbn in Hor; try discriminate.
+      cbn.
   }
 
 Qed.

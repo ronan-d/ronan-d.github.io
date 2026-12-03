@@ -43,6 +43,11 @@ fn tail_of_subseq_is_subseq<T>(x: T, l1: Seq<T>, l2: Seq<T>) {
     }
 }
 
+#[ensures(result == is_subseq(it1@, it2@))]
+fn is_subseq_exec<T: Eq>(it1: impl Iterator<Item = T>, it2: impl Iterator<Item = T>) -> bool {
+    true
+}
+
 // #[logic]
 // #[requires(is_subseq(l1, l2))]
 // #[ensures(is_subseq(l1, Seq::cons(x, l2)))]
