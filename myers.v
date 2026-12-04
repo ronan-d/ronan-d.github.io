@@ -1111,7 +1111,13 @@ Proof.
       destruct a;
       rewrite Hff;
       reflexivity.
-
+      Unshelve.
+      rewrite Happ in Hd0.
+      unfold diagonal in Hd0.
+      destruct x0.
+      cbn in Hor.
+      subst p.
+      
   }
 
 Qed.
