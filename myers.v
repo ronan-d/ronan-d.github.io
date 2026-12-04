@@ -1005,6 +1005,12 @@ Proof.
   all: reflexivity.
 Qed.
 
+Lemma filter_cons : forall A (f : A -> bool) (x : A) (l : list A),
+  filter f (x :: l) = if f x then x :: filter f l else filter f l.
+Proof.
+  reflexivity.
+Qed.
+
 Lemma rightmost_diag : forall d,
   diagonal d = length l2 + cost d ->
   is_best_at_cost_on_diag d ->
@@ -1090,7 +1096,22 @@ Proof.
       lia.
       1,2: destruct x0 as [t0 e0];
       destruct t0; cbn in Hor; try discriminate.
-      cbn.
+      3: shelve.
+      all: unfold n1,n2;
+      rewrite filter_cons.
+      2: cbn.
+      2: apply f_equal.
+      all: rewrite filter_ext_in with (g := fun _ => false).
+      1,3: rewrite filter_false; reflexivity.
+      all: assert (Hff := Forall_forall (fun '(t, _) => t = both) l0);
+      destruct Hff as [Hff _];
+      specialize (Hff Ha);
+      intros;
+      specialize (Hff _ H);
+      destruct a;
+      rewrite Hff;
+      reflexivity.
+
   }
 
 Qed.
