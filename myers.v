@@ -625,6 +625,36 @@ Proof.
   apply length_firstn.
 Qed.
 
+Theorem is_prefix_app : forall a b,
+  is_prefix a (a ++ b).
+Proof.
+  intros.
+  unfold is_prefix.
+  rewrite firstn_app.
+  rewrite firstn_all.
+  rewrite Nat.sub_diag.
+  cbn.
+  symmetry.
+  apply app_nil_r.
+Qed.
+
+Theorem is_prefix_app2 : forall a b c,
+  is_prefix (a ++ b) c ->
+  is_prefix a c.
+Proof.
+  intros a b c H.
+  induction a as [| x a' IH ].
+  {
+    unfold is_prefix.
+    reflexivity.
+  }
+  unfold is_prefix in *.
+  cbn in H.
+  destruct c as [| cx c' ].
+  1: inversion H.
+  
+Qed.
+
 Fixpoint longest_common_prefix (s1 s2 : list T) : list T := match s1, s2 with
 | x1 :: s1', x2 :: s2' =>
     if T_eq x1 x2 then x1 :: (longest_common_prefix s1' s2') else []
@@ -1025,7 +1055,7 @@ Theorem decomposition : forall d,
   is_path d ->
   0 < cost d ->
   exists d0 x l,
-    is_path d0 ->
+    is_path d0 /\
     Forall (fun '(t, _) => t = both) l /\
     d = d0 ++ x :: l /\
     (fst x = only_left \/ fst x = only_right).
@@ -1049,13 +1079,16 @@ Proof.
     all: eapply is_prefix_trans.
     2: exact (proj1 Hp).
     3: exact (proj2 Hp).
-    
+    1: rewrite extract_left_app.
+    2: rewrite extract_right_app.
+    all: apply is_prefix_app.
   }
-  specialize (IHd' Hc). clear Hc.
-  destruct IHd' as [d0 [x [l [Ha [Hd Ho]]]]].
+  specialize (IHd' Hp' Hc). clear Hc Hp Hp'.
+  destruct IHd' as [d0 [x [l [Hp [Ha [Hd Ho]]]]]].
   exists d0.
   exists x.
   exists (l ++ [(both, y)]).
+  split. assumption.
   repeat split.
   - apply Forall_app.
     split.
@@ -1072,6 +1105,13 @@ Proof.
   1: exists (only_left, y).
   2: exists (only_right, y).
   all: exists []; split.
+  2,4: shelve.
+  all: clear - Hp;
+  split;
+  unfold is_path in Hp.
+
+
+  Unshelve.
   1,3: apply Forall_nil.
   all: split.
   2,4: auto.
