@@ -829,23 +829,17 @@ Proof.
   lia.
 Qed.
 
-Theorem diagonal_app : forall d1 d2,
-  is_path (d1 ++ d2) ->
-  diagonal (d1 ++ d2) = diagonal d1 + diagonal d2.
-Proof.
-  intros.
-  unfold diagonal.
-  repeat rewrite n1_app,n2_app.
-  assert (Hl := path_not_greater_than_l2 (d1 ++ d2) H).
-  rewrite n2_app in Hl.
-  lia.
-Qed.
-
 Theorem follow_diagonal_diag :
   forall d, diagonal (follow_diagonal d) = diagonal d.
 Proof.
   intros; unfold follow_diagonal.
-
+  unfold diagonal.
+  rewrite n1_app,n2_app.
+  unfold n1 at 2.
+  unfold n2 at 2.
+  repeat rewrite filter_map_swap,filter_false.
+  cbn.
+  lia.
 Qed.
 
 Theorem same_diagonal_strip : forall da db,
