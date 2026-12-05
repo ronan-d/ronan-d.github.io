@@ -609,6 +609,22 @@ Definition strip_prefix (p l : list T) : list T :=
 Definition is_prefix (p l : list T) : Prop :=
   p = firstn (length p) l.
 
+Theorem is_prefix_trans : forall a b c,
+  is_prefix a b ->
+  is_prefix b c ->
+  is_prefix a c.
+Proof.
+  intros a b c Hab Hbc.
+  unfold is_prefix in *.
+  rewrite Hab at 1.
+  rewrite Hbc.
+  rewrite firstn_firstn.
+  replace (min (length a) (length b)) with (length a).
+  1: reflexivity.
+  rewrite Hab at 1.
+  apply length_firstn.
+Qed.
+
 Fixpoint longest_common_prefix (s1 s2 : list T) : list T := match s1, s2 with
 | x1 :: s1', x2 :: s2' =>
     if T_eq x1 x2 then x1 :: (longest_common_prefix s1' s2') else []
@@ -842,6 +858,20 @@ Proof.
   lia.
 Qed.
 
+Theorem follow_diagonal_cost :
+  forall d, cost (follow_diagonal d) = cost d.
+Proof.
+  intros.
+  unfold cost.
+  unfold follow_diagonal.
+  rewrite n1_app,n2_app.
+  unfold n1 at 2.
+  unfold n2 at 2.
+  repeat rewrite filter_map_swap,filter_false.
+  cbn.
+  lia.
+Qed.
+
 Theorem same_diagonal_strip : forall da db,
   is_path da -> is_path db ->
   diagonal da = diagonal db ->
@@ -992,13 +1022,15 @@ Definition take_right_and_advance (d : diff) : option diff :=
   end.
 
 Theorem decomposition : forall d,
+  is_path d ->
   0 < cost d ->
   exists d0 x l,
+    is_path d0 ->
     Forall (fun '(t, _) => t = both) l /\
     d = d0 ++ x :: l /\
     (fst x = only_left \/ fst x = only_right).
 Proof.
-  induction d as [| [t y] d' ] using rev_ind; intro Hc.
+  induction d as [| [t y] d' ] using rev_ind; intros Hp Hc.
   {
     cbn in Hc.
     lia.
@@ -1009,6 +1041,16 @@ Proof.
   rewrite n1_app,n2_app in Hc.
   cbn in Hc.
   repeat rewrite Nat.add_0_r in Hc.
+  assert (Hp' : is_path d').
+  {
+    clear - Hp.
+    unfold is_path in *.
+    split.
+    all: eapply is_prefix_trans.
+    2: exact (proj1 Hp).
+    3: exact (proj2 Hp).
+    
+  }
   specialize (IHd' Hc). clear Hc.
   destruct IHd' as [d0 [x [l [Ha [Hd Ho]]]]].
   exists d0.
@@ -1112,7 +1154,8 @@ Proof.
       rewrite min_l;
       try reflexivity;
       lia.
-    - rewrite Happ in Hc0.
+    - assert (G := Hc0).
+      rewrite Happ in Hc0.
       unfold follow_diagonal,cost in Hc0.
       repeat rewrite n1_app,n2_app in Hc0.
       unfold n1 at 5 in Hc0.
@@ -1143,14 +1186,31 @@ Proof.
       rewrite Hff;
       reflexivity.
       Unshelve.
-      rewrite Happ in Hd0.
-      unfold diagonal in Hd0.
-      destruct x0.
-      cbn in Hor.
-      subst p.
+      rewrite follow_diagonal_diag in Hd0.
+      unfold diagonal at 2 in Hd0.
+      rewrite n1_app,n2_app in Hd0.
       cbn in Hd0.
-      unfold follow_diagonal in Hd0.
-      repeat rewrite n1_app,n2_app in Hd0.
+      assert (Hi : diagonal d0 = length l2 + cost d + 1).
+      {
+        rewrite <- Hd.
+        unfold diagonal.
+        unfold diagonal in Hd0.
+        assert (H02 := path_not_greater_than_l2 _ Hp0).
+        assert (Hl2 := path_not_greater_than_l2 _ (proj1 Ho)).
+        lia.
+      }
+      Check myers_lemma1.
+      assert (Hm := myers_lemma1 _ Hp0).
+      destruct Hm as [k Hm].
+      clear - Hm Hi G.
+      assert (diagonal d0 <= length l2 + cost d0).
+      1: lia.
+      rewrite follow_diagonal_cost in G.
+      unfold cost at 2 in G.
+      rewrite n1_app,n2_app in G.
+      cbn in G.
+      rewrite G in H.
+      unfold cost in Hi.
   }
 
 Qed.
