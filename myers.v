@@ -800,6 +800,24 @@ Proof.
   apply lcp_prefix.
 Qed.
 
+Theorem follow_diagonal_eqs : forall d,
+  n1 (follow_diagonal d) = n1 d /\
+  n2 (follow_diagonal d) = n2 d.
+Proof.
+  intros.
+  unfold follow_diagonal.
+  rewrite n1_app,n2_app.
+  rewrite (plus_n_O (n1 d)) at 2.
+  rewrite (plus_n_O (n2 d)) at 2.
+  split; apply Nat.add_cancel_l;
+  unfold n1,n2;
+  rewrite filter_map_swap,filter_false;
+  reflexivity.
+Qed.
+
+Definition follow_diagonal_n1 d := proj1 (follow_diagonal_eqs d).
+Definition follow_diagonal_n2 d := proj2 (follow_diagonal_eqs d).
+
 Lemma path_not_greater_than_l2 : forall d,
   is_path d -> n2 d <= length l2.
 Proof.
@@ -809,6 +827,25 @@ Proof.
   rewrite length_sum_right in H.
   rewrite length_firstn in H.
   lia.
+Qed.
+
+Theorem diagonal_app : forall d1 d2,
+  is_path (d1 ++ d2) ->
+  diagonal (d1 ++ d2) = diagonal d1 + diagonal d2.
+Proof.
+  intros.
+  unfold diagonal.
+  repeat rewrite n1_app,n2_app.
+  assert (Hl := path_not_greater_than_l2 (d1 ++ d2) H).
+  rewrite n2_app in Hl.
+  lia.
+Qed.
+
+Theorem follow_diagonal_diag :
+  forall d, diagonal (follow_diagonal d) = diagonal d.
+Proof.
+  intros; unfold follow_diagonal.
+
 Qed.
 
 Theorem same_diagonal_strip : forall da db,
@@ -1117,7 +1154,9 @@ Proof.
       destruct x0.
       cbn in Hor.
       subst p.
-      
+      cbn in Hd0.
+      unfold follow_diagonal in Hd0.
+      repeat rewrite n1_app,n2_app in Hd0.
   }
 
 Qed.
