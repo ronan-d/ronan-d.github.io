@@ -1258,10 +1258,10 @@ Proof.
     rewrite Hcb in M.
     lia.
   }
+  lia.
 
+  Unshelve.
   rewrite follow_diagonal_diag in Hd0.
-
-
   unfold is_best_at_cost_on_diag in Ho.
   assert (H0 := proj2 Ho d0').
   assert (Hle : reach d0' <= reach d).
@@ -1297,9 +1297,6 @@ Proof.
       unfold n1 at 5 in Hc0.
       unfold n2 at 5 in Hc0.
       repeat rewrite filter_map_swap,filter_false in Hc0.
-      destruct Hor as [Hor | Hor].
-
-      2: shelve.
       replace (n1 (x0 :: l0)) with 1 in Hc0.
       replace (n2 (x0 :: l0)) with 0 in Hc0.
       unfold cost.
@@ -1321,36 +1318,20 @@ Proof.
       destruct a;
       rewrite Hff;
       reflexivity.
-
-      Unshelve.
-      exfalso.
-      clear - Hd Hc0.
-      rewrite follow_diagonal_diag in Hd0.
-      unfold diagonal at 2 in Hd0.
-      rewrite n1_app,n2_app in Hd0.
+    - rewrite Happ in Hd0.
+      clear - Hd0 Hns Hor.
+      unfold diagonal in *.
+      repeat rewrite n1_app,n2_app in Hd0.
+      destruct x0 as [t0 x0].
+      cbn in Hor.
+      subst t0.
       cbn in Hd0.
-      assert (Hi : diagonal d0 = length l2 + cost d + 1).
-      {
-        rewrite <- Hd.
-        unfold diagonal.
-        unfold diagonal in Hd0.
-        assert (H02 := path_not_greater_than_l2 _ Hp0).
-        assert (Hl2 := path_not_greater_than_l2 _ (proj1 Ho)).
-        lia.
-      }
-      assert (Hm := myers_lemma1 _ Hp0).
-      destruct Hm as [k Hm].
-      clear - Hm Hi G Hp0'.
-      assert (diagonal d0 <= length l2 + cost d0).
-      1: lia.
-      rewrite follow_diagonal_cost in G.
-      unfold cost at 2 in G.
-      rewrite n1_app,n2_app in G.
-      cbn in G.
-      rewrite G in H.
-      unfold cost in Hi.
-      apply path_not_greater_than_l2 in Hp0'.
-
+      fold (n1 l0) in Hd0.
+      fold (n2 l0) in Hd0.
+      rewrite (proj1 Hns) in Hd0.
+      rewrite (proj2 Hns) in Hd0.
+      lia.
   }
+
 
 Qed.
