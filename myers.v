@@ -1178,9 +1178,9 @@ Proof.
     cbn in Hc0.
     lia.
   }
-  specialize (Decomp Hdec).
+  specialize (Decomp Hp0 Hdec).
   clear Hdec.
-  destruct Decomp as [d0' [x0 [l0 (Ha & Happ & Hor)]]].
+  destruct Decomp as [d0' [x0 [l0 (Hp0' & Ha & Happ & Hor)]]].
   unfold is_best_at_cost_on_diag in Ho.
   assert (H0 := proj2 Ho d0').
   assert (Hle : reach d0' <= reach d).
@@ -1218,14 +1218,14 @@ Proof.
       repeat rewrite filter_map_swap,filter_false in Hc0.
       destruct Hor as [Hor | Hor].
 
-      1: replace (n1 (x0 :: l0)) with 1 in Hc0.
-      1: replace (n2 (x0 :: l0)) with 0 in Hc0.
-      1: unfold cost.
+      2: shelve.
+      replace (n1 (x0 :: l0)) with 1 in Hc0.
+      replace (n2 (x0 :: l0)) with 0 in Hc0.
+      unfold cost.
       cbn in Hc0.
       lia.
-      1,2: destruct x0 as [t0 e0];
+      all: destruct x0 as [t0 e0];
       destruct t0; cbn in Hor; try discriminate.
-      3: shelve.
       all: unfold n1,n2;
       rewrite filter_cons.
       2: cbn.
@@ -1240,6 +1240,7 @@ Proof.
       destruct a;
       rewrite Hff;
       reflexivity.
+
       Unshelve.
       rewrite follow_diagonal_diag in Hd0.
       unfold diagonal at 2 in Hd0.
@@ -1254,10 +1255,9 @@ Proof.
         assert (Hl2 := path_not_greater_than_l2 _ (proj1 Ho)).
         lia.
       }
-      Check myers_lemma1.
       assert (Hm := myers_lemma1 _ Hp0).
       destruct Hm as [k Hm].
-      clear - Hm Hi G.
+      clear - Hm Hi G Hp0'.
       assert (diagonal d0 <= length l2 + cost d0).
       1: lia.
       rewrite follow_diagonal_cost in G.
@@ -1266,6 +1266,8 @@ Proof.
       cbn in G.
       rewrite G in H.
       unfold cost in Hi.
+      apply path_not_greater_than_l2 in Hp0'.
+
   }
 
 Qed.
