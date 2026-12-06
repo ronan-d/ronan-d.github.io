@@ -594,6 +594,15 @@ Qed.
 
 Definition cost (d : diff) : nat := n1 d + n2 d.
 
+Theorem cost_app : forall a b,
+  cost (a ++ b) = cost a + cost b.
+Proof.
+  intros.
+  unfold cost.
+  rewrite n1_app,n2_app.
+  lia.
+Qed.
+
 (* It only makes sense to compare reach d1 with reach d2 if d1 and d2 are on the
    same diagonal. *)
 Definition reach (d : diff) : nat := n1 d + n3 d.
@@ -1201,6 +1210,17 @@ Proof.
   {
     rewrite Happ in Hc0.
     rewrite follow_diagonal_cost in Hc0.
+    repeat rewrite cost_app in Hc0.
+    cbn in Hc0.
+    destruct x0 as [t0 x0].
+    destruct Hor;
+    cbn in H;
+    subst t0;
+    cbn in Hc0;
+    fold (n1 l0) in Hc0;
+    fold (n2 l0) in Hc0;
+    rewrite (proj1 Hns),(proj2 Hns) in Hc0;
+    lia.
   }
 
   destruct Hor as [Hor | Hor].
@@ -1235,9 +1255,10 @@ Proof.
   {
     assert (M := myers_lemma1 d0' Hp0').
     destruct M as [k M].
-
+    rewrite Hcb in M.
+    lia.
   }
-  
+
   rewrite follow_diagonal_diag in Hd0.
 
 
