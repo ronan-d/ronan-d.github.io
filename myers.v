@@ -777,6 +777,19 @@ Definition is_path (d : diff) : Prop :=
   is_prefix (extract_left d) l1 /\
   is_prefix (extract_right d) l2.
 
+Theorem is_path_app : forall a b,
+  is_path (a ++ b) ->
+  is_path a.
+Proof.
+  intros.
+  unfold is_path in *.
+  rewrite extract_left_app,extract_right_app in H.
+  destruct H as [Hl Hr].
+  apply is_prefix_app2 in Hl.
+  apply is_prefix_app2 in Hr.
+  auto.
+Qed.
+
 Definition is_best_at_cost_on_diag (d : diff) : Prop :=
   is_path d /\
   forall (d0 : diff),
@@ -1111,15 +1124,13 @@ Proof.
   all: exists []; split.
   2,4: shelve.
   all: clear - Hp;
-  split;
-  unfold is_path in Hp.
-
+  apply is_path_app in Hp;
+  exact Hp.
 
   Unshelve.
+  all: repeat split.
   1,3: apply Forall_nil.
-  all: split.
-  2,4: auto.
-  all: reflexivity.
+  all: auto.
 Qed.
 
 Lemma filter_cons : forall A (f : A -> bool) (x : A) (l : list A),
