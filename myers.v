@@ -642,8 +642,7 @@ Theorem is_prefix_app2 : forall a b c,
   is_prefix (a ++ b) c ->
   is_prefix a c.
 Proof.
-  intros a b c H.
-  induction a as [| x a' IH ].
+  induction a as [| x a' IH ]; intros b c H.
   {
     unfold is_prefix.
     reflexivity.
@@ -652,7 +651,12 @@ Proof.
   cbn in H.
   destruct c as [| cx c' ].
   1: inversion H.
-  
+  cbn.
+  inversion H.
+  subst cx.
+  apply f_equal.
+  apply (IH b).
+  assumption.
 Qed.
 
 Fixpoint longest_common_prefix (s1 s2 : list T) : list T := match s1, s2 with
