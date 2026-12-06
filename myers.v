@@ -1181,6 +1181,66 @@ Proof.
   specialize (Decomp Hp0 Hdec).
   clear Hdec.
   destruct Decomp as [d0' [x0 [l0 (Hp0' & Ha & Happ & Hor)]]].
+
+  assert (Hns : n1 l0 = 0 /\ n2 l0 = 0).
+  {
+    unfold n1,n2.
+    split;
+    rewrite filter_ext_in with (g := fun _ => false).
+    1,3: rewrite filter_false; reflexivity.
+    all: assert (Ht := proj1 (Forall_forall (fun '(t, _) => t = both) l0));
+    specialize (Ht Ha);
+    cbn in Ht;
+    intros; specialize (Ht a H);
+    destruct a;
+    subst p;
+    reflexivity.
+  }
+
+  assert (Hcb : cost d0' = cost d).
+  {
+    rewrite Happ in Hc0.
+    rewrite follow_diagonal_cost in Hc0.
+  }
+
+  destruct Hor as [Hor | Hor].
+  1: shelve.
+  exfalso.
+  destruct x0 as [t0 x0].
+  cbn in Hor.
+  subst t0.
+  destruct Ho as [Hp Ho].
+  subst d0.
+  apply path_not_greater_than_l2 in Hp0.
+  rewrite n2_app in Hp0.
+  cbn in Hp0.
+  fold (n2 l0) in Hp0.
+  rewrite (proj2 Hns) in Hp0.
+  rewrite follow_diagonal_diag in Hd0.
+  unfold diagonal in Hd0.
+  repeat rewrite n1_app,n2_app in Hd0.
+  cbn in Hd0.
+  fold (n1 l0) in Hd0.
+  fold (n2 l0) in Hd0.
+  rewrite (proj1 Hns),(proj2 Hns) in Hd0.
+  
+  assert (diagonal d0' = diagonal d + 2).
+  {
+    unfold diagonal.
+    assert (H2d := path_not_greater_than_l2 d Hp).
+    lia.
+  }
+
+  assert (diagonal d0' <= diagonal d + 1).
+  {
+    assert (M := myers_lemma1 d0' Hp0').
+    destruct M as [k M].
+
+  }
+  
+  rewrite follow_diagonal_diag in Hd0.
+
+
   unfold is_best_at_cost_on_diag in Ho.
   assert (H0 := proj2 Ho d0').
   assert (Hle : reach d0' <= reach d).
@@ -1242,6 +1302,8 @@ Proof.
       reflexivity.
 
       Unshelve.
+      exfalso.
+      clear - Hd Hc0.
       rewrite follow_diagonal_diag in Hd0.
       unfold diagonal at 2 in Hd0.
       rewrite n1_app,n2_app in Hd0.
