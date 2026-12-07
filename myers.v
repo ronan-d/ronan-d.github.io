@@ -1199,7 +1199,7 @@ Proof.
   }
   specialize (Decomp Hp0 Hdec).
   clear Hdec.
-  destruct Decomp as [d0' [x0 [l0 (Hp0' & Ha & Happ & Hor)]]].
+  destruct Decomp as [d0' [[t0 x0] [l0 (Hp0' & Ha & Happ & Hor)]]].
 
   assert (Hns : n1 l0 = 0 /\ n2 l0 = 0).
   {
@@ -1222,7 +1222,6 @@ Proof.
     rewrite follow_diagonal_cost in Hc0.
     repeat rewrite cost_app in Hc0.
     cbn in Hc0.
-    destruct x0 as [t0 x0].
     destruct Hor;
     cbn in H;
     subst t0;
@@ -1236,7 +1235,6 @@ Proof.
   destruct Hor as [Hor | Hor].
   1: shelve.
   exfalso.
-  destruct x0 as [t0 x0].
   cbn in Hor.
   subst t0.
   destruct Ho as [Hp Ho].
@@ -1307,32 +1305,24 @@ Proof.
       unfold n1 at 5 in Hc0.
       unfold n2 at 5 in Hc0.
       repeat rewrite filter_map_swap,filter_false in Hc0.
-      replace (n1 (x0 :: l0)) with 1 in Hc0.
-      replace (n2 (x0 :: l0)) with 0 in Hc0.
+      replace (n1 ((t0, x0) :: l0)) with 1 in Hc0.
+      replace (n2 ((t0, x0) :: l0)) with 0 in Hc0.
       unfold cost.
       cbn in Hc0.
       lia.
-      all: destruct x0 as [t0 e0];
-      destruct t0; cbn in Hor; try discriminate.
-      all: unfold n1,n2;
-      rewrite filter_cons.
-      2: cbn.
-      2: apply f_equal.
-      all: rewrite filter_ext_in with (g := fun _ => false).
-      1,3: rewrite filter_false; reflexivity.
-      all: assert (Hff := Forall_forall (fun '(t, _) => t = both) l0);
-      destruct Hff as [Hff _];
-      specialize (Hff Ha);
-      intros;
-      specialize (Hff _ H);
-      destruct a;
-      rewrite Hff;
-      reflexivity.
+      all: cbn in Hor;
+      subst t0;
+      cbn.
+      fold (n2 l0).
+      2: fold (n1 l0).
+      1: rewrite (proj2 Hns).
+      2: rewrite (proj1 Hns).
+      all: reflexivity.
+
     - rewrite Happ in Hd0.
       clear - Hd0 Hns Hor.
       unfold diagonal in *.
       repeat rewrite n1_app,n2_app in Hd0.
-      destruct x0 as [t0 x0].
       cbn in Hor.
       subst t0.
       cbn in Hd0.
@@ -1343,8 +1333,12 @@ Proof.
       lia.
   }
 
-  apply Nat.le_trans with (m := reach (follow_diagonal (d0' ++ x0))).
-  1: apply follow_diagonal_reach.
+  apply Nat.le_trans with (m := reach (follow_diagonal (d0' ++ [(t0, x0)]))).
+
+  {
+    rewrite Happ in Hp0 |- *.
+  }
+
   apply follow_diagonal_nondecreasing_reach.
   1: assumption.
 
