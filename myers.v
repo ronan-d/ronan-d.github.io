@@ -954,6 +954,16 @@ Proof.
   repeat rewrite length_sum in Hr; lia.
 Qed.
 
+Theorem follow_diagonal_reach : forall d,
+  reach d <= reach (follow_diagonal d).
+Proof.
+  intros.
+  unfold reach.
+  unfold follow_diagonal.
+  rewrite n1_app,n3_app.
+  lia.
+Qed.
+
 Theorem follow_diagonal_nondecreasing_reach : forall da db,
   is_path da -> is_path db ->
   diagonal da = diagonal db ->
@@ -1333,5 +1343,49 @@ Proof.
       lia.
   }
 
+  apply Nat.le_trans with (m := reach (follow_diagonal (d0' ++ x0))).
+  1: apply follow_diagonal_reach.
+  apply follow_diagonal_nondecreasing_reach.
+  1: assumption.
 
+  {
+    unfold is_path.
+    split.
+    1: rewrite extract_left_app.
+    2: rewrite extract_right_app.
+    2: cbn.
+    2: rewrite app_nil_r.
+    2: exact (proj2 (proj1 Ho)).
+    unfold is_prefix.
+    rewrite length_app.
+    cbn.
+    clear - E Ho.
+    unfold strip_prefix in E.
+    rewrite <- firstn_skipn with (n := length (extract_left d)) (l := l1).
+    assert (Ed := proj1 Ho).
+    unfold is_path in Ed.
+    unfold is_prefix in Ed.
+    rewrite <- (proj1 Ed).
+    rewrite firstn_app_2.
+    apply f_equal.
+    rewrite E.
+    reflexivity.    
+  }
+
+  {
+    exact Hd0.
+  }
+
+  {
+    rewrite Happ.
+    unfold reach.
+    repeat rewrite n1_app,n3_app.
+    destruct x0 as [t0 x0].
+    cbn in Hor.
+    subst t0.
+    cbn.
+    fold (n1 l0).
+    fold (n3 l0).
+    rewrite (proj1 Hns).
+  }
 Qed.
