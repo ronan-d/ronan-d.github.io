@@ -607,6 +607,15 @@ Qed.
    same diagonal. *)
 Definition reach (d : diff) : nat := n1 d + n3 d.
 
+Theorem reach_app : forall a b,
+  reach (a ++ b) = reach a + reach b.
+Proof.
+  intros.
+  unfold reach.
+  rewrite n1_app,n3_app.
+  lia.
+Qed.
+
 Parameter (l1 l2 : list T).
 
 Definition diagonal (d : diff) : nat :=
@@ -1337,6 +1346,28 @@ Proof.
 
   {
     rewrite Happ in Hp0 |- *.
+    clear - Hp0 Ha.
+    induction l0 using rev_ind.
+    {
+      unfold follow_diagonal.
+      repeat rewrite reach_app.
+      lia.
+    }
+    destruct x as [t1 x1].
+    rewrite Forall_app in Ha.
+    destruct Ha as [_ Ha].
+    inversion Ha; subst.
+    unfold follow_diagonal, available_lcp.
+    unfold is_path in Hp0.
+    unfold is_prefix in Hp0.
+    fold ([(t0, x0)] ++ l0 ++ [(both, x1)]) in Hp0.
+    repeat rewrite app_assoc in Hp0.
+    rewrite extract_left_app,extract_right_app in Hp0.
+    cbn in Hp0.
+    destruct Hp0 as [Hl Hr].
+    rewrite length_app in Hl,Hr.
+    cbn in Hl,Hr.
+    Check strip_prefix.
   }
 
   apply follow_diagonal_nondecreasing_reach.

@@ -136,32 +136,23 @@ Qed.
 
 (** **** Exercise: 3 stars (exists_diff_of_cs)
 
-    Prove the theorem stated below. You can tackle the proof directly but it can
-    also be interesting to define a separate helper function using Equations. *)
+    Prove the following theorem: *)
 
 Theorem exists_diff_of_cs : forall s l1 l2,
   is_common_subseq s l1 l2 ->
-  exists d, expands_into d l1 l2 /\ extract_common d = s.
+  exists d, expands_into d l1 l2 /\ s = extract_common d.
 Proof. (** HIDE *)
   intros s l1 l2 [H1 H2].
   generalize dependent l2.
   induction H1 as [| x s' l1' H1 IH | x1 s l1' H1 IH]; intros.
   - exists (map (fun x => (only_second, x)) l2).
-    split.
-    + unfold expands_into,extract_first,extract_second.
-      rewrite filter_map_swap.
-      rewrite filter_map_swap.
-      rewrite filter_true,filter_false.
-      rewrite map_map.
-      rewrite map_map.
-      cbn.
-      split. reflexivity.
-      symmetry.
-      apply map_id.
-    + unfold extract_common.
-      rewrite filter_map_swap.
-      rewrite filter_false.
-      reflexivity.
+    unfold expands_into,extract_first,extract_second,extract_common.
+    repeat rewrite filter_map_swap.
+    repeat rewrite filter_true,filter_false.
+    repeat rewrite map_map.
+    cbn.
+    rewrite map_id.
+    repeat split; reflexivity.
   - remember (x :: s') as s eqn:E.
     induction H2 as [| x0 s2' l2' H2' IH2 | x2 s l2' H2' IH2]. subst.
     + inversion E.
