@@ -10,7 +10,7 @@ From Difftopia Require Import Part3.
 (** Do you remember the diff of the poems in part 4? It had three kinds of lines:
 
     - Gray lines that were present in both poems.
-    - Red lines that were present only in the first poemK
+    - Red lines that were present only in the first poem.
     - Green lines that were present only in the second poem.
 
     Let's define a type to reflect that categorization: *)
