@@ -58,7 +58,7 @@ Definition extract_common (d : diff) : list T :=
 
 (** We now have just enough matter for our first warm-up exercise. *)
 
-(** **** Exercise: 1 star (extract_common_is_common_subseq)
+(** **** Exercise: 2 stars (extract_common_is_common_subseq)
 
     Prove that, for any diff [d], [extract_common d] is a common subsequence of
     [extract_first d] and [extract_second d]: *)
@@ -136,7 +136,8 @@ Qed.
 
 (** **** Exercise: 3 stars (exists_diff_of_cs)
 
-    Prove the following theorem: *)
+    Prove the theorem stated below. You can tackle the proof directly but it can
+    also be interesting to define a separate helper function using Equations. *)
 
 Theorem exists_diff_of_cs : forall s l1 l2,
   is_common_subseq s l1 l2 ->
