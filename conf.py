@@ -7,7 +7,7 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'Ronan Desplanques personal website'
-copyright = '2025, Ronan Desplanques'
+copyright = '2026, Ronan Desplanques'
 author = 'Ronan Desplanques'
 
 # -- General configuration ---------------------------------------------------
